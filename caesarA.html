@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Caesar Cipher File-Based</title>
+</head>
+<body>
+  <h2>Caesar Cipher (File-Based)</h2>
+
+  <!-- File Upload -->
+  <input type="file" id="fileInput"><br><br>
+
+  <!-- Shift Value -->
+  <label>Shift Value:</label>
+  <input type="number" id="shift" value="3"><br><br>
+
+  <!-- Buttons -->
+  <button onclick="processFile('encrypt')">Encrypt</button>
+  <button onclick="processFile('decrypt')">Decrypt</button>
+
+  <!-- Output -->
+  <h3>Result:</h3>
+  <textarea id="output" rows="10" cols="50"></textarea><br><br>
+
+  <!-- Download -->
+  <button onclick="downloadFile()">Download Result</button>
+
+  <script>
+    let processedText = "";
+
+    // Caesar Cipher Function
+    function caesarCipher(text, shift, action) {
+      if (action === "decrypt") shift = -shift;
+      return text.split("").map(char => {
+        if (/[a-z]/.test(char)) {
+          let code = (char.charCodeAt(0) - 97 + shift + 26) % 26 + 97;
+          return String.fromCharCode(code);
+        } else if (/[A-Z]/.test(char)) {
+          let code = (char.charCodeAt(0) - 65 + shift + 26) % 26 + 65;
+          return String.fromCharCode(code);
+        } else {
+          return char; // Non-alphabetic characters unchanged
+        }
+      }).join("");
+    }
+
+    // Process File
+    function processFile(action) {
+      const fileInput = document.getElementById("fileInput").files[0];
+      const shift = parseInt(document.getElementById("shift").value);
+
+      if (!fileInput) {
+        alert("Please upload a file first!");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        processedText = caesarCipher(text, shift, action);
+        document.getElementById("output").value = processedText;
+      };
+      reader.readAsText(fileInput);
+    }
+
+    // Download Result
+    function downloadFile() {
+      const blob = new Blob([processedText], { type: "text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "result.txt";
+      link.click();
+    }
+  </script>
+</body>
+</html>
